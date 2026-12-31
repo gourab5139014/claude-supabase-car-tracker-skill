@@ -1,0 +1,76 @@
+{
+  "tools": [
+    {
+      "name": "list_projects",
+      "description": "Lists all Supabase projects for the user.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_tables",
+      "description": "Lists all tables in one or more schemas.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string"
+          },
+          "schemas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "project_id"
+        ]
+      }
+    },
+    {
+      "name": "execute_sql",
+      "description": "Executes raw SQL in the Postgres database. Use apply_migration for DDL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "apply_migration",
+      "description": "Applies a migration to the database. Use this for DDL operations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "name",
+          "query"
+        ]
+      }
+    }
+  ]
+}

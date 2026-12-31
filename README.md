@@ -63,12 +63,26 @@ It tracks **one car**.
 | `car-tracker/references/questions.md` | Ready-made questions about your records |
 | `build.sh` | Rebuilds `car-tracker.zip` from the `car-tracker` folder |
 | `tests/` | Checks for the database SQL |
+| `evals/` | Checks for how Claude behaves with the skill |
+| `.claude-plugin/plugin.json` | Lets `claude plugin eval` load the skill |
 
 ## For developers
 
 Run `./build.sh` to rebuild the zip after you change the skill. Run `cd tests && npm install && npm test` to test the SQL in an in-memory Postgres.
 
 The SQL tests do not test the Claude Desktop screens or the Supabase sign-in. Test those by hand.
+
+### Evals
+
+The evals check how Claude behaves with the skill. A mock stands in for Supabase, so no eval touches a real database. Each run uses your Claude account or API key.
+
+```sh
+claude plugin eval . --ablation none --model claude-sonnet-5-6 --no-publish
+```
+
+The evals run in Claude Code, not Claude Desktop. They do not cover photo reading or the save step after you reply "yes".
+
+In GitHub Actions, `test.yml` runs the SQL tests on each pull request. `evals.yml` runs the evals when a pull request changes the skill or the evals. It needs the `ANTHROPIC_API_KEY` repository secret.
 
 ## Not affiliated
 
