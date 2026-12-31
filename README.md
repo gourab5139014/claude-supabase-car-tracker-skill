@@ -20,7 +20,7 @@ Claude shows you what it will save and waits for your "yes" before it writes any
 
 ## Install
 
-1. Download [`car-tracker.zip`](car-tracker.zip). Click the link, then click the download button on the page.
+1. Download [`car-tracker.zip`](https://github.com/gourab5139014/claude-supabase-car-tracker-skill/releases/latest/download/car-tracker.zip) from the latest release.
 2. In Claude Desktop, click **Customize** in the sidebar, then **Skills**. In some versions, open **Settings**, then **Capabilities**, then **Skills**.
 3. Click **Add**, then **Upload skill**. Pick the `car-tracker.zip` file.
 4. Make sure the skill is turned on.
@@ -54,21 +54,20 @@ It tracks **one car**.
 
 | Path | Purpose |
 |---|---|
-| `car-tracker.zip` | The file you upload to Claude |
 | `car-tracker/SKILL.md` | The main instructions for Claude |
 | `car-tracker/references/setup-guide.md` | Supabase and connector setup steps |
 | `car-tracker/references/schema.sql` | The database layout |
 | `car-tracker/references/log-refuel.md` | How to log a fill-up |
 | `car-tracker/references/log-service.md` | How to log a service or other cost |
 | `car-tracker/references/questions.md` | Ready-made questions about your records |
-| `build.sh` | Rebuilds `car-tracker.zip` from the `car-tracker` folder |
+| `build.sh` | Builds `car-tracker.zip` from the `car-tracker` folder |
 | `tests/` | Checks for the database SQL |
 | `evals/` | Checks for how Claude behaves with the skill |
 | `.claude-plugin/plugin.json` | Lets `claude plugin eval` load the skill |
 
 ## For developers
 
-Run `./build.sh` to rebuild the zip after you change the skill. Run `cd tests && npm install && npm test` to test the SQL in an in-memory Postgres.
+Run `./build.sh` to build the zip for a local test. Git ignores the zip. To publish a version, create a GitHub Release. The `release` workflow builds the zip and attaches it. Run `cd tests && npm install && npm test` to test the SQL in an in-memory Postgres.
 
 The SQL tests do not test the Claude Desktop screens or the Supabase sign-in. Test those by hand.
 
