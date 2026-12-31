@@ -32,7 +32,7 @@ Read `references/setup-guide.md` for the exact screens and the fixes for common 
 Walk the user through these parts. Use `references/setup-guide.md`. Do not skip a part.
 
 1. Create a free Supabase account.
-2. Create a project for the car. Tell the user to save the database password in a password manager. Claude does not need it.
+2. Create a project for the car. Give the **database password** its own step, with the caution in Part 2 of the guide. Claude does not need it.
 3. Add the Supabase connector in Claude Desktop and sign in to Supabase.
 4. Quit Claude Desktop fully and open it again. A window reload does not load the connector.
 5. Start a new chat and ask for the car tracker again.
@@ -54,8 +54,9 @@ The user creates the project in the browser. Do not create it for them.
 
 1. Give the steps in **Part 2** of `references/setup-guide.md`. Start with opening the dashboard and clicking **New project**.
 2. If the user has no Supabase account, give **Part 1** first.
-3. If Supabase shows a price or a project limit, tell the user to stop and tell you what it says.
-4. When the user says the project is ready, call `list_projects` again. If the new project is not in the list, the connector may be signed in to a different organization. Tell the user to remove the connector and add it again, and to choose the organization that holds the new project (**Part 3** of the guide).
+3. Give the **database password** its own step. Use the words "database password". Say to save it separately, and that it cannot be recovered, only reset.
+4. If Supabase shows a price or a project limit, tell the user to stop and tell you what it says.
+5. When the user says the project is ready, call `list_projects` again. If the new project is not in the list, the connector may be signed in to a different organization. Tell the user to remove the connector and add it again, and to choose the organization that holds the new project (**Part 3** of the guide).
 
 ## Step 4. Create the car records (first time only)
 
