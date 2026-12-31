@@ -74,7 +74,7 @@ The SQL tests do not test the Claude Desktop screens or the Supabase sign-in. Te
 
 ### Evals
 
-The evals check how Claude behaves with the skill. A mock stands in for Supabase, so no eval touches a real database. Each run uses your Claude account or API key.
+The evals check how Claude behaves with the skill. A mock stands in for Supabase, so no eval touches a real database. Each run uses your Claude account.
 
 ```sh
 claude plugin eval . --ablation none --model claude-sonnet-5-6 --no-publish
@@ -82,7 +82,7 @@ claude plugin eval . --ablation none --model claude-sonnet-5-6 --no-publish
 
 The evals run in Claude Code, not Claude Desktop. They do not cover photo reading or the save step after you reply "yes".
 
-In GitHub Actions, `test.yml` runs the SQL tests on each pull request. `evals.yml` runs the evals when a pull request changes the skill or the evals. It needs the `ANTHROPIC_API_KEY` repository secret.
+In GitHub Actions, `test.yml` runs the SQL tests on each pull request. `evals.yml` runs the evals when a pull request changes the skill or the evals. It needs the `CLAUDE_CODE_OAUTH_TOKEN` repository secret, which you create with `claude setup-token`. The runs count against your plan limits.
 
 ## Not affiliated
 
