@@ -1,0 +1,32 @@
+name: auto-approve
+
+# Approves pull requests that the repository owner opens from a branch of this repository.
+# Follows the auto-approve workflow in chotu-app and crunch-my-car, with a stricter condition.
+# The review comes from github-actions[bot], because a user cannot approve their own PR.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+concurrency:
+  group: auto-approve-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  pull-requests: write
+
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    # The owner opened it, the owner triggered this run, and it is not from a fork or a draft.
+    if: >
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    steps:
+      - name: Approve the pull request
+        run: gh pr review "$PR_URL" --approve
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
