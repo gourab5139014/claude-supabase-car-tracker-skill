@@ -1,0 +1,75 @@
+# Car Tracker skill for Claude
+
+A skill for Claude Desktop. It helps you track your car's fuel and service records in your own free [Supabase](https://supabase.com) database. You do not need to know how to code.
+
+After you install it, you can tell Claude things like:
+
+- "Set up my car tracker."
+- "I just filled up. Here are photos of the pump and the odometer."
+- "Log this oil change." (Attach the shop invoice.)
+- "What was my gas mileage last month?"
+- "When was my last oil change?"
+
+Claude shows you what it will save and waits for your "yes" before it writes anything.
+
+## What you need
+
+- Claude Desktop, signed in to a paid Claude plan. Free plans may also work, with limits.
+- A free Supabase account. The skill walks you through creating it.
+- About 10 minutes for the first setup.
+
+## Install
+
+1. Download [`car-tracker.zip`](car-tracker.zip). Click the link, then click the download button on the page.
+2. In Claude Desktop, click **Customize** in the sidebar, then **Skills**. In some versions, open **Settings**, then **Capabilities**, then **Skills**.
+3. Click **Add**, then **Upload skill**. Pick the `car-tracker.zip` file.
+4. Make sure the skill is turned on.
+5. Skills need code execution. Under **Settings**, then **Capabilities**, check that **Code execution and file creation** is on. Team and Enterprise plans may need an admin to turn on skills.
+
+## Use
+
+1. Start a new chat.
+2. Type: **Set up my car tracker.**
+3. Follow Claude's steps. Claude tells you what to click.
+
+## What the skill does
+
+- Guides you through creating a Supabase project and adding the Supabase connector to Claude.
+- Creates private places in your database for fill-ups, services, and other costs.
+- Reads photos of pump screens, odometers, and shop invoices.
+- Works out price per gallon, miles driven, and MPG.
+- Answers questions about your records.
+
+It tracks **one car**. 
+
+## Your data and privacy
+
+- Your records live in **your** Supabase project. Nobody else has access, including the author of this skill.
+- The skill turns on Supabase's row-level security and keeps the tables out of the public web API.
+- The Supabase connector lets Claude read and change data in your Supabase account. You can remove it at any time in Claude Desktop under **Settings**, then **Connectors**. You can also revoke it in the Supabase dashboard.
+- For extra safety, you can limit the connector to the car project only. The skill explains how.
+- Free Supabase projects pause after about one week without use. Your data is kept. Click **Restore project** in the Supabase dashboard to wake it up.
+
+## What is in this repository
+
+| Path | Purpose |
+|---|---|
+| `car-tracker.zip` | The file you upload to Claude |
+| `car-tracker/SKILL.md` | The main instructions for Claude |
+| `car-tracker/references/setup-guide.md` | Supabase and connector setup steps |
+| `car-tracker/references/schema.sql` | The database layout |
+| `car-tracker/references/log-refuel.md` | How to log a fill-up |
+| `car-tracker/references/log-service.md` | How to log a service or other cost |
+| `car-tracker/references/questions.md` | Ready-made questions about your records |
+| `build.sh` | Rebuilds `car-tracker.zip` from the `car-tracker` folder |
+| `tests/` | Checks for the database SQL |
+
+## For developers
+
+Run `./build.sh` to rebuild the zip after you change the skill. Run `cd tests && npm install && npm test` to test the SQL in an in-memory Postgres.
+
+The SQL tests do not test the Claude Desktop screens or the Supabase sign-in. Test those by hand.
+
+## Not affiliated
+
+This is a community project. It is not made by Supabase or Anthropic.

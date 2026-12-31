@@ -1,0 +1,7 @@
+{
+  "name": "car-tracker-sql-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node sql.test.mjs" },
+  "dependencies": { "@electric-sql/pglite": "^0.3.0" }
+}

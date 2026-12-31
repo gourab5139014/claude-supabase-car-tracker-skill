@@ -1,0 +1,111 @@
+import { PGlite } from '@electric-sql/pglite';
+import fs from 'node:fs';
+
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('../car-tracker/references/', import.meta.url));
+const db = new PGlite();
+let pass = 0, fail = 0;
+const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(`${cond ? 'PASS' : 'FAIL'}  ${name} ${extra}`); };
+const sqlBlocks = (file) => [...fs.readFileSync(root + file, 'utf8').matchAll(/```sql\n([\s\S]*?)```/g)].map(m => m[1]);
+
+// Roles that Supabase creates for the public web API.
+await db.exec(`create role anon nologin; create role authenticated nologin;`);
+
+// 1. Schema runs, and runs a second time with no error.
+const schema = fs.readFileSync(root + 'schema.sql', 'utf8');
+await db.exec(schema);
+let twice = true; try { await db.exec(schema); } catch (e) { twice = false; console.log(e.message); }
+ok('schema.sql runs twice without error', twice);
+
+// 2. Four tables exist in the private area.
+const t = await db.query(`select table_name from information_schema.tables where table_schema='legacy' order by 1`);
+ok('four tables exist', JSON.stringify(t.rows.map(r => r.table_name)) === '["expenses","refuelings","services","vehicles"]', JSON.stringify(t.rows.map(r => r.table_name)));
+
+// 3. Row Level Security is on for all four.
+const rls = await db.query(`select relname, relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='legacy' and relkind='r'`);
+ok('RLS enabled on all tables', rls.rows.length === 4 && rls.rows.every(r => r.relrowsecurity));
+
+// 4. The public web roles cannot read or write.
+for (const role of ['anon', 'authenticated']) {
+  let denied = false;
+  try { await db.exec(`set role ${role}; select * from legacy.refuelings;`); } catch (e) { denied = /permission denied/.test(e.message); }
+  await db.exec('reset role');
+  ok(`${role} is denied`, denied);
+}
+
+// 5. Add the car (Step 5 of the skill).
+const veh = await db.query(`insert into legacy.vehicles (name, make, model, year) values ('My Car','Toyota','Camry',2015) returning id`);
+const vid = veh.rows[0].id;
+ok('vehicle inserted without user_id', !!vid);
+
+// 6. First fill-up. The "previous fill-up" query must work with no fill-ups.
+const logRefuel = sqlBlocks('log-refuel.md');
+const prev0 = await db.query(logRefuel[0]);
+ok('previous-fill-up query works with no fill-ups', prev0.rows.length === 1 && prev0.rows[0].odometer === null);
+
+const insertRefuel = (date, odo, gal, ppg, total, dist, fuel, full, notes) => logRefuel[2]
+  .replace("'YYYY-MM-DD'", `'${date}'`).replace('ODOMETER', odo).replace('GALLONS', gal)
+  .replace('PRICE_PER_GAL', ppg).replace('TOTAL_COST', total).replace('DISTANCE', dist)
+  .replace("'FUEL_TYPE'", `'${fuel}'`).replace('true', full).replace('NULL', notes).replace('VEHICLE_ID', vid);
+
+const r1 = await db.query(insertRefuel('2026-11-09', 226580, 13.455, 5.259, 70.76, 'NULL', 'Gasoline', 'true', 'NULL'));
+ok('refuel insert #1 (no distance)', r1.rows.length === 1 && r1.rows[0].distance_mi === null);
+
+// 7. Next fill-ups. The previous odometer comes from the query in the skill.
+const prev1 = await db.query(logRefuel[0]);
+ok('previous-fill-up query returns last odometer', prev1.rows[0].odometer === 226580, String(prev1.rows[0].odometer));
+const dup = await db.query(logRefuel[1].replace('ODOMETER', 226580));
+ok('duplicate check finds an existing odometer', dup.rows.length === 1);
+const dup2 = await db.query(logRefuel[1].replace('ODOMETER', 226775));
+ok('duplicate check passes for a new odometer', dup2.rows.length === 0);
+
+await db.query(insertRefuel('2026-11-25', 226775, 12.349, 5.299, 65.44, 195, 'Gasoline', 'true', "'Mostly city driving'"));
+await db.query(insertRefuel('2026-12-25', 227071, 10.289, 5.499, 56.58, 296, 'Gas Premium', 'true', 'NULL'));
+await db.query(insertRefuel('2026-12-28', 227300, 6.0, 5.4, 32.4, 229, 'Gasoline', 'false', "'Partial fill, it''s a test'"));
+
+// 8. Services and expenses.
+const logService = sqlBlocks('log-service.md');
+const svc = (date, odo, cat, desc, cost, loc, notes) => logService[2]
+  .replace("'YYYY-MM-DD'", `'${date}'`).replace('ODOMETER', odo).replace("'CATEGORY'", `'${cat}'`)
+  .replace("'DESCRIPTION'", `'${desc}'`).replace('COST', cost).replace("'LOCATION'", `'${loc}'`)
+  .replace("'NOTES'", `'${notes}'`).replace('VEHICLE_ID', vid);
+const carRow = await db.query(logService[0]);
+ok('service "get the car" query works', carRow.rows[0].id === vid);
+await db.query(svc('2025-11-04', 212349, 'Oil Change', 'Oil Change, Oil Filter', 131.0, 'Test Shop, SF', 'x'));
+const s2 = await db.query(svc('2026-11-10', 226621, 'Oil Change', 'Oil Change & Inspection, Synthetic Oil, Oil Filter', 109.53, 'Test Shop, San Francisco, CA', 'Invoice 1. Front brake life 40%.'));
+ok('service insert returns row', s2.rows.length === 1 && Number(s2.rows[0].cost) === 109.53);
+const sdup = await db.query(logService[1].replace('YYYY-MM-DD', '2026-11-10').replace('ODOMETER', 226621));
+ok('service duplicate check finds existing record', sdup.rows.length === 1);
+const exp = logService[3]
+  .replace("'YYYY-MM-DD'", "'2026-01-15'").replace('ODOMETER_OR_NULL', 'NULL').replace("'CATEGORY'", "'Insurance'")
+  .replace("'DESCRIPTION'", "'Six month premium'").replace('COST', 600).replace("'NOTES'", 'NULL').replace('VEHICLE_ID', vid);
+const e1 = await db.query(exp);
+ok('expense insert works', e1.rows.length === 1);
+
+// 9. Every query in questions.md runs and gives sensible answers.
+const q = sqlBlocks('questions.md');
+const results = [];
+for (const [i, s] of q.entries()) {
+  try {
+    if (/^\s*(update|delete)/i.test(s)) { results.push('skip'); continue; }
+    const r = await db.query(s); results.push(r.rows);
+  } catch (e) { ok(`questions.md block ${i} runs`, false, e.message); results.push(null); }
+}
+ok('questions.md: all blocks ran', results.every(r => r !== null), `${q.length} blocks`);
+ok('last oil change is 2026-11-10', String(results[0][0].date).includes('2026-11-10') || results[0][0].date?.toISOString?.().startsWith('2026-11-10'));
+ok('latest odometer is 227300', results[1][0].latest_odometer === 227300);
+ok('MPG list excludes partial fill', results[2].every(r => r.odometer !== 227300) && results[2].length === 3, `${results[2].length} rows`);
+const mpg = results[2].find(r => r.odometer === 227071).mpg;
+ok('MPG for 296 mi / 10.289 gal = 28.8', Number(mpg) === 28.8, String(mpg));
+ok('90-day average has miles and gallons', results[3].length === 1);
+console.log('  total cost rows:', JSON.stringify(results[5].map ? results[6] : results[6]));
+ok('total cost rows: 3 types', results[6].length === 3);
+const cpm = results[7][0];
+ok('cost per mile computed', Number(cpm.cost_per_mile) > 0, JSON.stringify(cpm));
+
+// 10. Edge: partial-fill note with an apostrophe was stored intact.
+const n = await db.query(`select notes from legacy.refuelings where odometer=227300`);
+ok("apostrophe in notes stored", n.rows[0].notes === "Partial fill, it's a test");
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
