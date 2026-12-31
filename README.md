@@ -12,6 +12,8 @@ After you install it, you can tell Claude things like:
 
 Claude shows you what it will save and waits for your "yes" before it writes anything.
 
+<img src="docs/images/use-log-a-fill-up.png" width="640" alt="Illustration: the user logs a fill-up in one message. Claude shows the price per gallon, distance and gas mileage, then asks before saving.">
+
 ## What you need
 
 - Claude Desktop, signed in to a paid Claude plan. Free plans may also work, with limits.
@@ -31,6 +33,14 @@ Claude shows you what it will save and waits for your "yes" before it writes any
 1. Start a new chat.
 2. Type: **Set up my car tracker.**
 3. Follow Claude's steps. Claude tells you what to click.
+
+Here is what the setup looks like. These pictures are illustrations, so the screen in Claude Desktop looks different.
+
+<img src="docs/images/setup-1-create-project.png" width="640" alt="Illustration, step 1: the user asks Claude to set up the car tracker. Claude lists the steps to create a Supabase project.">
+
+<img src="docs/images/setup-2-add-your-car.png" width="640" alt="Illustration, step 2: Claude asks for the car's nickname, make, model, year and odometer, one question at a time.">
+
+<img src="docs/images/setup-3-confirm-and-save.png" width="640" alt="Illustration, step 3: Claude shows the car details, the user replies yes, and Claude lists what the user can send next.">
 
 ## What the skill does
 
@@ -60,6 +70,7 @@ It tracks **one car**.
 | `car-tracker/references/log-refuel.md` | How to log a fill-up |
 | `car-tracker/references/log-service.md` | How to log a service or other cost |
 | `car-tracker/references/questions.md` | Ready-made questions about your records |
+| `docs/images/` | Pictures for this README |
 | `build.sh` | Builds `car-tracker.zip` from the `car-tracker` folder |
 | `tests/` | Checks for the database SQL |
 | `evals/` | Checks for how Claude behaves with the skill |
