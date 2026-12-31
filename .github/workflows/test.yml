@@ -19,7 +19,8 @@ jobs:
       - name: SQL tests
         run: npm ci --ignore-scripts && npm test
         working-directory: tests
-      - name: Check that the zip matches the skill folder
+      - name: Check that the zip builds and matches the skill folder
         run: |
+          sh build.sh
           unzip -q car-tracker.zip -d "$RUNNER_TEMP/zip"
           diff -r "$RUNNER_TEMP/zip/car-tracker" car-tracker
