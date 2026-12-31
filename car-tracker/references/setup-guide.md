@@ -17,7 +17,11 @@ The free plan is enough. The user does not need a credit card.
 
 1. In the Supabase dashboard, click **New project**.
 2. Type a project name, for example `my-car`.
-3. For the database password, click **Generate a password**. Tell the user to save it in a password manager or a safe note. Claude does not need this password. The user needs it only if they ever connect another tool.
+3. Find the **Database password** box and click **Generate a password**. Before the user clicks **Create new project**, tell them all of this:
+   - This is the **database password**. It is not the password that they use to sign in to Supabase.
+   - Copy it now. Save it separately, in a password manager or a safe place.
+   - **Caution:** it cannot be recovered. Supabase does not show it again. A lost password can only be reset to a new one.
+   - Do not paste it into the chat. Claude does not need it.
 4. Pick the region closest to the user.
 5. Choose the **Free** plan if the screen asks.
 6. Click **Create new project**.

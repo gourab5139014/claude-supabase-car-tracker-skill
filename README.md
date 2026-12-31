@@ -12,6 +12,9 @@ After you install it, you can tell Claude things like:
 
 Claude shows you what it will save and waits for your "yes" before it writes anything.
 
+> **Important: you must connect Supabase to Claude.**
+> Installing the skill is not enough. Without the Supabase connector, Claude cannot save or read your car records. See [Connect Supabase](#connect-supabase).
+
 <img src="docs/images/use-log-a-fill-up.png" width="640" alt="Illustration: the user logs a fill-up in one message. Claude shows the price per gallon, distance and gas mileage, then asks before saving.">
 
 ## What you need
@@ -27,6 +30,18 @@ Claude shows you what it will save and waits for your "yes" before it writes any
 3. Click **Add**, then **Upload skill**. Pick the `car-tracker.zip` file.
 4. Make sure the skill is turned on.
 5. Skills need code execution. Under **Settings**, then **Capabilities**, check that **Code execution and file creation** is on. Team and Enterprise plans may need an admin to turn on skills.
+
+## Connect Supabase
+
+**This step is required.** You can do it yourself, or type **Set up my car tracker** and Claude guides you through it.
+
+1. Create a free account and a project for your car at [supabase.com](https://supabase.com).
+2. When Supabase asks for a **database password**, generate one and save it separately, for example in a password manager. **It cannot be recovered.** Supabase does not show it again, and you can only reset it. Do not paste it into Claude.
+3. In Claude Desktop, open **Settings** (or **Customize**), then **Connectors**.
+4. Find **Supabase** and click **Connect**. Sign in, choose the organization that holds your car project, and click **Authorize**.
+5. Quit Claude Desktop fully and open it again. Closing the window is not enough.
+
+If Supabase is not in the list, or the sign-in fails, see the [setup guide](car-tracker/references/setup-guide.md).
 
 ## Use
 
