@@ -1,0 +1,14 @@
+{
+  "name": "car-tracker",
+  "version": "0.1.0",
+  "description": "Personal car tracker skill. This manifest lets `claude plugin eval` load the skill.",
+  "skills": [
+    "./car-tracker/"
+  ],
+  "mcpServers": {
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp"
+    }
+  }
+}

@@ -94,7 +94,7 @@ for (const [i, s] of q.entries()) {
 ok('questions.md: all blocks ran', results.every(r => r !== null), `${q.length} blocks`);
 ok('last oil change is 2026-11-10', String(results[0][0].date).includes('2026-11-10') || results[0][0].date?.toISOString?.().startsWith('2026-11-10'));
 ok('latest odometer is 227300', results[1][0].latest_odometer === 227300);
-ok('MPG list excludes partial fill', results[2].every(r => r.odometer !== 227300) && results[2].length === 3, `${results[2].length} rows`);
+ok('MPG list excludes partial fill', results[2].every(r => r.odometer !== 227300) && results[2].length === 2, `${results[2].length} rows`);
 const mpg = results[2].find(r => r.odometer === 227071).mpg;
 ok('MPG for 296 mi / 10.289 gal = 28.8', Number(mpg) === 28.8, String(mpg));
 ok('90-day average has miles and gallons', results[3].length === 1);
@@ -106,6 +106,31 @@ ok('cost per mile computed', Number(cpm.cost_per_mile) > 0, JSON.stringify(cpm))
 // 10. Edge: partial-fill note with an apostrophe was stored intact.
 const n = await db.query(`select notes from legacy.refuelings where odometer=227300`);
 ok("apostrophe in notes stored", n.rows[0].notes === "Partial fill, it's a test");
+
+// 11. A car that does exactly 30 MPG. Gas costs $4 per gallon.
+const load = async (rows) => {
+  await db.exec('delete from legacy.services; delete from legacy.expenses; delete from legacy.refuelings');
+  for (const [daysAgo, odo, gal, dist, full] of rows) await db.query(
+    `insert into legacy.refuelings (date, odometer, volume_gal, total_cost, distance_mi, full_tank)
+     values (current_date - ${daysAgo}, ${odo}, ${gal}, ${gal * 4}, ${dist}, ${full})`);
+};
+const mpgList = async () => (await db.query(q[2])).rows.map(r => Number(r.mpg));
+const avg = async () => Number((await db.query(q[3])).rows[0].avg_mpg);
+const perMile = async () => Number((await db.query(q[7])).rows[0].cost_per_mile);
+
+await load([[20, 1000, 10, 'null', true], [10, 1300, 10, 300, true]]);
+ok('full fills: MPG list is 30', JSON.stringify(await mpgList()) === '[30]', JSON.stringify(await mpgList()));
+ok('full fills: average is 30', await avg() === 30, String(await avg()));
+ok('full fills: fuel cost per mile is 0.133', await perMile() === 0.133, String(await perMile()));
+
+await load([[30, 1000, 10, 'null', true], [20, 1150, 2, 150, false], [10, 1300, 8, 150, true]]);
+ok('partial fill: MPG list is 30', JSON.stringify(await mpgList()) === '[30]', JSON.stringify(await mpgList()));
+ok('partial fill: average is 30', await avg() === 30, String(await avg()));
+
+// 12. The query for the MPG shown at fill-up time counts earlier partial fills.
+await load([[30, 1000, 10, 'null', true], [20, 1150, 2, 150, false]]);
+const since = logRefuel[3] ? (await db.query(logRefuel[3])).rows[0] : {};
+ok('since-last-full query', since.last_full_odometer === 1000 && Number(since.partial_gallons) === 2, JSON.stringify(since));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -1,0 +1,25 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: SQL tests
+        run: npm ci --ignore-scripts && npm test
+        working-directory: tests
+      - name: Check that the zip matches the skill folder
+        run: |
+          unzip -q car-tracker.zip -d "$RUNNER_TEMP/zip"
+          diff -r "$RUNNER_TEMP/zip/car-tracker" car-tracker

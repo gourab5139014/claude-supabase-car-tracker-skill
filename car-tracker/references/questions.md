@@ -26,26 +26,62 @@ Tell the user the date, the odometer at the oil change, and the miles since then
 
 ## Gas mileage (MPG)
 
-Use full-tank fill-ups only. Partial fills give wrong results.
+Measure MPG from one full tank to the next. The gallons include every partial fill in between. The first full tank has no MPG, because there is no earlier starting point. Do not calculate MPG from one record alone.
 
-**Recent fill-ups:**
+**Recent full tanks:**
 
 ```sql
-select date, odometer, volume_gal, total_cost, distance_mi,
-       round(distance_mi / nullif(volume_gal, 0), 1) as mpg
-from legacy.refuelings
-where full_tank
-order by date desc, odometer desc
+with f as (
+  select date, odometer, volume_gal, total_cost, full_tank,
+         count(*) filter (where full_tank)
+           over (order by odometer rows between unbounded preceding and 1 preceding) as tank
+  from legacy.refuelings
+),
+tanks as (
+  select max(date) filter (where full_tank) as date,
+         max(odometer) filter (where full_tank) as odometer,
+         sum(volume_gal) as gallons, sum(total_cost) as total_cost
+  from f
+  group by tank
+),
+m as (
+  select *, odometer - lag(odometer) over (order by odometer) as miles
+  from tanks
+  where odometer is not null
+)
+select date, odometer, gallons, total_cost, miles,
+       round(miles / nullif(gallons, 0), 1) as mpg
+from m
+where miles is not null
+order by odometer desc
 limit 10;
 ```
 
 **Average over a time period.** Change the interval as needed:
 
 ```sql
-select round(sum(distance_mi) / nullif(sum(volume_gal), 0), 1) as avg_mpg,
-       sum(distance_mi) as miles, sum(volume_gal) as gallons
-from legacy.refuelings
-where full_tank and date >= current_date - interval '90 days';
+with f as (
+  select date, odometer, volume_gal, total_cost, full_tank,
+         count(*) filter (where full_tank)
+           over (order by odometer rows between unbounded preceding and 1 preceding) as tank
+  from legacy.refuelings
+),
+tanks as (
+  select max(date) filter (where full_tank) as date,
+         max(odometer) filter (where full_tank) as odometer,
+         sum(volume_gal) as gallons, sum(total_cost) as total_cost
+  from f
+  group by tank
+),
+m as (
+  select *, odometer - lag(odometer) over (order by odometer) as miles
+  from tanks
+  where odometer is not null
+)
+select round(sum(miles) / nullif(sum(gallons), 0), 1) as avg_mpg,
+       sum(miles) as miles, sum(gallons) as gallons
+from m
+where miles is not null and date >= current_date - interval '90 days';
 ```
 
 Dividing total miles by total gallons gives a better average than averaging each MPG value.
@@ -93,12 +129,13 @@ For one year, add `where date >= current_date - interval '1 year'` to each part.
 ```sql
 with span as (
   select min(date) as first_date, max(date) as last_date,
+         min(odometer) as first_odometer,
          max(odometer) - min(odometer) as driven
   from legacy.refuelings
 ),
 costs as (
   select (select coalesce(sum(total_cost), 0) from legacy.refuelings, span
-            where date between first_date and last_date)
+            where odometer > first_odometer)
        + (select coalesce(sum(cost), 0) from legacy.services, span
             where date between first_date and last_date)
        + (select coalesce(sum(cost), 0) from legacy.expenses, span
@@ -109,7 +146,7 @@ select first_date, last_date, driven, round(total, 2) as total_cost,
 from span, costs;
 ```
 
-The query counts only the costs from the first fill-up date to the last. It matches them to the miles driven in the same period. Tell the user it is an estimate. It is less exact when there are few fill-ups.
+The query leaves out the fuel from the first fill-up, because the car used it after the starting point. It counts other costs from the first fill-up date to the last. It matches them to the miles driven in the same period. Tell the user it is an estimate. It is less exact when there are few fill-ups.
 
 ## Pictures
 

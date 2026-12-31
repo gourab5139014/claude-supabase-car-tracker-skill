@@ -30,7 +30,7 @@ Ask only for what you do not have. If the user uses liters or kilometers, conver
 
 - **Price per gallon** = total cost ÷ gallons. Round to 3 decimals.
 - **Distance** = this odometer − the previous odometer. Get the previous odometer from the database (see below).
-- **MPG** = distance ÷ gallons. Show it to the user. Do not store it.
+- **MPG** = miles since the last full tank ÷ all gallons since that tank. See **Gas mileage and partial fills** below. Show it to the user. Do not store it.
 
 Check the pump numbers. The total should equal gallons × the posted price. If the digits on a pump photo are hard to read, test the options against the total and say which one fits. Ask the user to confirm.
 
@@ -69,7 +69,7 @@ Check the pump numbers. The total should equal gallons × the posted price. If t
    | Miles since last fill-up | |
    | Fuel type | |
    | Full tank | |
-   | Gas mileage this tank | about X MPG |
+   | Gas mileage since last full tank | about X MPG |
 
    Say which values you read from photos and which you assumed. Ask: "Should I save this? Reply yes to save."
 
@@ -93,9 +93,24 @@ Check the pump numbers. The total should equal gallons × the posted price. If t
 
 If there is no previous fill-up, leave `distance_mi` empty. Tell the user the MPG will appear after the next fill-up.
 
-## Partial fills
+## Gas mileage and partial fills
 
-If the tank was not full, set `full_tank` to `false`. Tell the user the MPG for this fill-up is not reliable. The next full fill-up gives the right MPG for the whole stretch.
+A partial fill has no MPG of its own. If the tank was not full, set `full_tank` to `false`. Tell the user the next full fill-up gives the MPG for the whole stretch.
+
+For a full fill-up, run this before you insert the row:
+
+```sql
+with last_full as (
+  select max(odometer) as odometer from legacy.refuelings where full_tank
+)
+select l.odometer as last_full_odometer,
+       coalesce(sum(r.volume_gal), 0) as partial_gallons
+from last_full l
+left join legacy.refuelings r on r.odometer > l.odometer
+group by l.odometer;
+```
+
+**MPG** = (this odometer − `last_full_odometer`) ÷ (this gallons + `partial_gallons`). If `last_full_odometer` is empty, there is no MPG yet.
 
 ## Notes
 
