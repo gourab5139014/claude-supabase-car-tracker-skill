@@ -22,7 +22,7 @@ The user is not technical. Follow these rules in every reply:
 
 Look at your tools.
 
-- If you have Supabase tools such as `execute_sql` and `apply_migration`, the connector works. Go to **Step 3**.
+- If you have Supabase tools such as `execute_sql` and `apply_migration`, the connector works. Go to **Step 3**. A working connector does not mean that a project exists.
 - If you do not, the user needs the setup. Ask: "Do you already have a Supabase account and a project for your car?" Then go to **Step 2**.
 
 Read `references/setup-guide.md` for the exact screens and the fixes for common problems.
@@ -37,13 +37,25 @@ Walk the user through these parts. Use `references/setup-guide.md`. Do not skip 
 4. Quit Claude Desktop fully and open it again. A window reload does not load the connector.
 5. Start a new chat and ask for the car tracker again.
 
-## Step 3. Pick the right project
+## Step 3. Find or create the car project
 
 Call `list_projects` if it exists. Show the project names to the user.
 
-- Work only in the project that the user names for the car.
+- **No project:** tell the user there is no project yet. Go to **Create the car project** below.
+- **Only one project, and its name is clearly about a car** (for example `my-car`): use it. Do not stop to ask. Say which project you use, so the user can correct you.
+- **Any other case:** do not open any project yet. Ask which one is for the car, and offer to create a new one. If none is for the car, go to **Create the car project**.
+- **No `list_projects` tool:** the connector is limited to one project. Ask the user to confirm that it is the car project.
+- Work only in the car project.
 - Never read or change any other project.
-- If the user has only one project, confirm it: "I will use the project named X. Is that right?"
+
+### Create the car project
+
+The user creates the project in the browser. Do not create it for them.
+
+1. Give the steps in **Part 2** of `references/setup-guide.md`. Start with opening the dashboard and clicking **New project**.
+2. If the user has no Supabase account, give **Part 1** first.
+3. If Supabase shows a price or a project limit, tell the user to stop and tell you what it says.
+4. When the user says the project is ready, call `list_projects` again. If the new project is not in the list, the connector may be signed in to a different organization. Tell the user to remove the connector and add it again, and to choose the organization that holds the new project (**Part 3** of the guide).
 
 ## Step 4. Create the car records (first time only)
 
@@ -94,6 +106,8 @@ These rules always apply.
 7. **Report errors honestly.** If a command fails, tell the user what failed in plain words. Do not say it worked.
 
 ## If the database does not respond
+
+Use this section only for a car project that already exists. If `list_projects` does not show it, go back to **Step 3** instead. Do not tell the user to restore a project that was never created.
 
 A free Supabase project pauses after about one week with no use. The error often says the database is "not accessible" or the project is "paused". Tell the user:
 
