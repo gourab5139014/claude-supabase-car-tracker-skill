@@ -1,6 +1,6 @@
 # Car Tracker skill for Claude
 
-A skill for Claude Desktop. It helps you track your car's fuel and service records in your own free [Supabase](https://supabase.com) database. You do not need to know how to code.
+A skill for Claude Desktop. It helps you track your car's fuel and service records in your own free [Supabase](https://supabase.com) database.
 
 After you install it, you can tell Claude things like:
 
