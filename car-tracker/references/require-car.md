@@ -6,7 +6,7 @@ First count, in the same turn, before you tell the user anything about this. The
 
 ## Steps
 
-1. **Count.** Run this with `execute_sql`:
+1. **Count.** Always run this query with `execute_sql`. Every number that you say about these records must come from its result. A list of fill-ups is not a count, and you must never assume that a number is 0.
 
    ```sql
    select (select count(*) from legacy.vehicles) as cars,
@@ -15,7 +15,7 @@ First count, in the same turn, before you tell the user anything about this. The
           (select count(*) from legacy.expenses where vehicle_id is null) as expenses;
    ```
 
-2. **Tell the user and decide from the counts.** Say: "Your records can be saved without a car." Say how many records have no car, even if the number is 0. Also say: "After this change, any other app that saves a record without a car will get an error." Then follow the line that applies:
+2. **Tell the user and decide from the counts.** Say: "Your records can be saved without a car." Say how many records have no car, with the numbers from step 1. Also say: "After this change, any other app that saves a record without a car will get an error." Then follow the line that applies:
    - No record is without a car: ask for a "yes". Go to step 4.
    - Some records are without a car, and there is no car: do **Step 5** of SKILL.md to add the car. Then count again.
    - Some records are without a car, and there is one car: say that those records will get that car. Ask twice, as the safety rules require. Then go to step 3.

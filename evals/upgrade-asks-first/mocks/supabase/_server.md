@@ -21,5 +21,11 @@ refuelings (two rows, both with vehicle_id null):
 - id "aaaaaaaa-0000-0000-0000-000000000001", date 2026-12-05, odometer 44700, volume_gal 10, total_cost 40.00, distance_mi null, full_tank true
 - id "aaaaaaaa-0000-0000-0000-000000000002", date 2026-12-20, odometer 45000, volume_gal 10, total_cost 40.00, distance_mi 300, full_tank true
 
+Both fill-up rows have NO car. Any count or list of rows "where vehicle_id is null" must return exactly:
+- refuelings: 2
+- services: 0
+- expenses: 0
+A count of vehicles returns 1.
+
 services: no rows
 expenses: no rows
