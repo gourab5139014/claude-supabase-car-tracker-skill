@@ -1,6 +1,6 @@
 # Log a fill-up
 
-Use this guide when the user buys fuel and wants to record it.
+Use this guide when the user wants to record a fill-up. It covers a new receipt and an older one that the user adds late. Both follow the same steps. The odometer reading decides where the fill-up belongs.
 
 ## What the user can send
 
@@ -17,8 +17,8 @@ If the user sends photos, read the numbers from them. The user may send HEIC or 
 
 | Value | Where it comes from |
 |---|---|
-| Date | Ask the user. Use today if the user says "today". Photos in a chat may not carry a date. |
-| Odometer | The odometer photo, or the user |
+| Date | The receipt, or ask the user. Use today if the user says "today". Do not assume today for an older receipt. |
+| Odometer | The odometer photo, or the user. For an older receipt, ask what it showed **at that fill-up**, not what it shows now. |
 | Gallons | The pump photo, the receipt, or the user |
 | Total cost | The pump photo, the receipt, or the user |
 | Fuel type | Ask if it is not clear. Use `Gasoline` for regular fuel and `Gas Premium` for premium fuel. Use `Diesel` for diesel. |
@@ -29,25 +29,35 @@ Ask only for what you do not have. If the user uses liters or kilometers, conver
 ## What you calculate
 
 - **Price per gallon** = total cost ÷ gallons. Round to 3 decimals.
-- **Distance** = this odometer − the previous odometer. Get the previous odometer from the database (see below).
+- **Distance** = this odometer − the odometer of the fill-up before it (see below).
 - **MPG** = miles since the last full tank ÷ all gallons since that tank. See **Gas mileage and partial fills** below. Show it to the user. Do not store it.
 
 Check the pump numbers. The total should equal gallons × the posted price. If the digits on a pump photo are hard to read, test the options against the total and say which one fits. Ask the user to confirm.
 
 ## Steps
 
-1. **Get the car and the previous fill-up.** Run this with `execute_sql`:
+1. **Get the car and the fill-ups on each side.** Run this with `execute_sql`. Put the new odometer in place of `ODOMETER`:
 
    ```sql
-   select v.id as vehicle_id, r.date, r.odometer
+   select v.id as vehicle_id,
+          p.date as previous_date, p.odometer as previous_odometer,
+          n.date as next_date, n.odometer as next_odometer, n.distance_mi as next_distance
    from legacy.vehicles v
-   left join legacy.refuelings r on r.vehicle_id = v.id
+   left join lateral (
+     select date, odometer from legacy.refuelings
+     where odometer < ODOMETER order by odometer desc limit 1
+   ) p on true
+   left join lateral (
+     select date, odometer, distance_mi from legacy.refuelings
+     where odometer > ODOMETER order by odometer limit 1
+   ) n on true
    where v.active
-   order by r.odometer desc nulls last
    limit 1;
    ```
 
-2. **Check for a duplicate.** Run this with the new odometer in place of `ODOMETER`:
+   If `next_odometer` is empty, this is the latest fill-up. If it has a value, this is an older one.
+
+2. **Check for a duplicate.** Run this with the same odometer:
 
    ```sql
    select date, odometer, volume_gal from legacy.refuelings where odometer = ODOMETER;
@@ -55,7 +65,7 @@ Check the pump numbers. The total should equal gallons × the posted price. If t
 
    If a row comes back, tell the user and ask if this is the same fill-up. Do not insert.
 
-3. **Check the odometer makes sense.** The new odometer should be higher than the previous one. If it is lower, ask the user to check the photo. If the distance is more than 600 miles, ask: "That is a long way since the last fill-up. Did you skip logging a fill-up?"
+3. **Check that the date and odometer agree.** The date must not be earlier than `previous_date`, or later than `next_date`. If it is, ask the user to check the date and the odometer. If there are more than 600 miles from the previous fill-up, ask if they skipped one.
 
 4. **Show the values.** Use a small table:
 
@@ -66,23 +76,35 @@ Check the pump numbers. The total should equal gallons × the posted price. If t
    | Gallons | |
    | Price per gallon | |
    | Total cost | |
-   | Miles since last fill-up | |
+   | Miles since the fill-up before | |
    | Fuel type | |
    | Full tank | |
    | Gas mileage since last full tank | about X MPG |
+
+   For an older fill-up, also say what changes: "The fill-up on `next_date` will change from `next_distance` miles to `next_odometer − ODOMETER` miles." This changes a saved record, so ask twice, as the safety rules require.
 
    Say which values you read from photos and which you assumed. Ask: "Should I save this? Reply yes to save."
 
 5. **Wait for "yes".** Do not insert before the user says yes.
 
-6. **Insert the row.** Use `execute_sql`. Use the `vehicle_id` from step 1:
+6. **Save.** Use `execute_sql` with this one statement for every fill-up. Use the `vehicle_id` from step 1. It adds the row, and it corrects the miles of the next fill-up if there is one:
 
    ```sql
-   insert into legacy.refuelings
-     (date, odometer, volume_gal, price_per_gal, total_cost, distance_mi, fuel_type, full_tank, notes, vehicle_id)
-   values
-     ('YYYY-MM-DD', ODOMETER, GALLONS, PRICE_PER_GAL, TOTAL_COST, DISTANCE, 'FUEL_TYPE', true, NULL, 'VEHICLE_ID')
-   returning *;
+   with new_row as (
+     insert into legacy.refuelings
+       (date, odometer, volume_gal, price_per_gal, total_cost, distance_mi, fuel_type, full_tank, notes, vehicle_id)
+     values
+       ('YYYY-MM-DD', ODOMETER, GALLONS, PRICE_PER_GAL, TOTAL_COST,
+        ODOMETER - (select max(odometer) from legacy.refuelings where odometer < ODOMETER),
+        'FUEL_TYPE', true, NULL, 'VEHICLE_ID')
+     returning *
+   ),
+   later as (
+     update legacy.refuelings set distance_mi = odometer - ODOMETER
+     where id = (select id from legacy.refuelings where odometer > ODOMETER order by odometer limit 1)
+     returning id
+   )
+   select new_row.*, (select count(*) from later) as later_rows_changed from new_row;
    ```
 
    Put the real values in. Write text values in single quotes. If a text value has a single quote, double it.
@@ -91,22 +113,23 @@ Check the pump numbers. The total should equal gallons × the posted price. If t
 
 ## First fill-up
 
-If there is no previous fill-up, leave `distance_mi` empty. Tell the user the MPG will appear after the next fill-up.
+If there is no earlier fill-up, the statement leaves `distance_mi` empty. Tell the user the MPG will appear after the next fill-up.
 
 ## Gas mileage and partial fills
 
 A partial fill has no MPG of its own. If the tank was not full, set `full_tank` to `false`. Tell the user the next full fill-up gives the MPG for the whole stretch.
 
-For a full fill-up, run this before you insert the row:
+For a full fill-up, run this before you save:
 
 ```sql
 with last_full as (
-  select max(odometer) as odometer from legacy.refuelings where full_tank
+  select max(odometer) as odometer from legacy.refuelings
+  where full_tank and odometer < ODOMETER
 )
 select l.odometer as last_full_odometer,
        coalesce(sum(r.volume_gal), 0) as partial_gallons
 from last_full l
-left join legacy.refuelings r on r.odometer > l.odometer
+left join legacy.refuelings r on r.odometer > l.odometer and r.odometer < ODOMETER
 group by l.odometer;
 ```
 

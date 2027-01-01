@@ -40,28 +40,29 @@ ok('vehicle inserted without user_id', !!vid);
 
 // 6. First fill-up. The "previous fill-up" query must work with no fill-ups.
 const logRefuel = sqlBlocks('log-refuel.md');
-const prev0 = await db.query(logRefuel[0]);
-ok('previous-fill-up query works with no fill-ups', prev0.rows.length === 1 && prev0.rows[0].odometer === null);
+const at = (i, odo) => logRefuel[i].replaceAll('ODOMETER', odo);
+const prev0 = await db.query(at(0, 226580));
+ok('previous-fill-up query works with no fill-ups', prev0.rows.length === 1 && prev0.rows[0].previous_odometer === null && prev0.rows[0].next_odometer === null);
 
-const insertRefuel = (date, odo, gal, ppg, total, dist, fuel, full, notes) => logRefuel[2]
-  .replace("'YYYY-MM-DD'", `'${date}'`).replace('ODOMETER', odo).replace('GALLONS', gal)
-  .replace('PRICE_PER_GAL', ppg).replace('TOTAL_COST', total).replace('DISTANCE', dist)
+const insertRefuel = (date, odo, gal, ppg, total, fuel, full, notes) => at(2, odo)
+  .replace("'YYYY-MM-DD'", `'${date}'`).replace('GALLONS', gal)
+  .replace('PRICE_PER_GAL', ppg).replace('TOTAL_COST', total)
   .replace("'FUEL_TYPE'", `'${fuel}'`).replace('true', full).replace('NULL', notes).replace('VEHICLE_ID', vid);
 
-const r1 = await db.query(insertRefuel('2026-11-09', 226580, 13.455, 5.259, 70.76, 'NULL', 'Gasoline', 'true', 'NULL'));
+const r1 = await db.query(insertRefuel('2026-11-09', 226580, 13.455, 5.259, 70.76, 'Gasoline', 'true', 'NULL'));
 ok('refuel insert #1 (no distance)', r1.rows.length === 1 && r1.rows[0].distance_mi === null);
 
 // 7. Next fill-ups. The previous odometer comes from the query in the skill.
-const prev1 = await db.query(logRefuel[0]);
-ok('previous-fill-up query returns last odometer', prev1.rows[0].odometer === 226580, String(prev1.rows[0].odometer));
-const dup = await db.query(logRefuel[1].replace('ODOMETER', 226580));
+const prev1 = await db.query(at(0, 226775));
+ok('previous-fill-up query returns last odometer', prev1.rows[0].previous_odometer === 226580, String(prev1.rows[0].previous_odometer));
+const dup = await db.query(at(1, 226580));
 ok('duplicate check finds an existing odometer', dup.rows.length === 1);
-const dup2 = await db.query(logRefuel[1].replace('ODOMETER', 226775));
+const dup2 = await db.query(at(1, 226775));
 ok('duplicate check passes for a new odometer', dup2.rows.length === 0);
 
-await db.query(insertRefuel('2026-11-25', 226775, 12.349, 5.299, 65.44, 195, 'Gasoline', 'true', "'Mostly city driving'"));
-await db.query(insertRefuel('2026-12-25', 227071, 10.289, 5.499, 56.58, 296, 'Gas Premium', 'true', 'NULL'));
-await db.query(insertRefuel('2026-12-28', 227300, 6.0, 5.4, 32.4, 229, 'Gasoline', 'false', "'Partial fill, it''s a test'"));
+await db.query(insertRefuel('2026-11-25', 226775, 12.349, 5.299, 65.44, 'Gasoline', 'true', "'Mostly city driving'"));
+await db.query(insertRefuel('2026-12-25', 227071, 10.289, 5.499, 56.58, 'Gas Premium', 'true', 'NULL'));
+await db.query(insertRefuel('2026-12-28', 227300, 6.0, 5.4, 32.4, 'Gasoline', 'false', "'Partial fill, it''s a test'"));
 
 // 8. Services and expenses.
 const logService = sqlBlocks('log-service.md');
@@ -129,8 +130,26 @@ ok('partial fill: average is 30', await avg() === 30, String(await avg()));
 
 // 12. The query for the MPG shown at fill-up time counts earlier partial fills.
 await load([[30, 1000, 10, 'null', true], [20, 1150, 2, 150, false]]);
-const since = logRefuel[3] ? (await db.query(logRefuel[3])).rows[0] : {};
+const since = (await db.query(at(3, 1300))).rows[0];
 ok('since-last-full query', since.last_full_odometer === 1000 && Number(since.partial_gallons) === 2, JSON.stringify(since));
+
+// 13. A new receipt and an older one use the same statement.
+const save = async (daysAgo, odo, gal, full = true) => (await db.query(at(2, odo)
+  .replace("'YYYY-MM-DD'", `current_date - ${daysAgo}`).replace('GALLONS', gal).replace('PRICE_PER_GAL', 4)
+  .replace('TOTAL_COST', gal * 4).replace("'FUEL_TYPE'", "'Gasoline'").replace('true', String(full)).replace('VEHICLE_ID', vid))).rows[0];
+const miles = async () => (await db.query('select distance_mi from legacy.refuelings order by odometer')).rows.map(r => r.distance_mi === null ? null : Number(r.distance_mi));
+
+await load([]);
+await save(30, 1000, 10);
+const latest = await save(10, 1300, 5);
+ok('latest fill-up changes no other row', Number(latest.later_rows_changed) === 0 && Number(latest.distance_mi) === 300);
+const sides = (await db.query(at(0, 1150))).rows[0];
+ok('older fill-up finds both neighbors', sides.previous_odometer === 1000 && sides.next_odometer === 1300);
+const older = await save(20, 1150, 5);
+ok('older fill-up corrects the next row', Number(older.later_rows_changed) === 1 && JSON.stringify(await miles()) === '[null,150,150]', JSON.stringify(await miles()));
+ok('MPG stays 30 after the older fill-up', JSON.stringify(await mpgList()) === '[30,30]', JSON.stringify(await mpgList()));
+const oldest = await save(40, 700, 10);
+ok('oldest fill-up has no miles and fixes the next row', oldest.distance_mi === null && JSON.stringify(await miles()) === '[null,300,150,150]', JSON.stringify(await miles()));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
