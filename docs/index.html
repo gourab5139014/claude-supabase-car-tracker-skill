@@ -12,28 +12,28 @@
 <meta property="og:image" content="https://gourab5139014.github.io/claude-supabase-car-tracker-skill/images/use-log-a-fill-up.png">
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--fg:#111;--muted:#6b6b70;--line:#e6e6e9;--soft:#f6f6f7;--btn:#111;--btn-fg:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#0d0d0f;--fg:#f2f2f3;--muted:#9a9aa2;--line:#26262a;--soft:#161619;--btn:#f2f2f3;--btn-fg:#111}}
+:root{color-scheme:light dark;--bg:#f6f8fc;--fg:#0f1b2d;--muted:#52607a;--line:#dde4f0;--soft:#fff;--accent:#1d4ed8;--accent-fg:#fff;--tint:#e4ecfd;--good:#0f766e}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--fg:#e8eefc;--muted:#9fb0cc;--line:#1f2b45;--soft:#121c31;--accent:#7aa8ff;--accent-fg:#0b1220;--tint:#1c2b4d;--good:#5eead4}}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--fg);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:linear-gradient(180deg,var(--tint),var(--bg) 26rem) no-repeat var(--bg);min-height:100vh;color:var(--fg);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:34rem;margin:0 auto;padding:4.5rem 1.5rem 3rem;text-align:center}
-.kicker{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kicker{font-size:.8rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 h1{font-size:clamp(2.2rem,8vw,3.2rem);line-height:1.08;letter-spacing:-.03em;margin:.9rem 0 1rem;text-wrap:balance}
 .lead{color:var(--muted);font-size:1.1rem;text-wrap:balance}
 .cta{margin-top:2rem}
-.button{display:inline-block;background:var(--btn);color:var(--btn-fg);text-decoration:none;font-weight:600;padding:.85rem 1.6rem;border-radius:999px}
-.button:focus-visible,a:focus-visible{outline:3px solid #3b82f6;outline-offset:3px}
+.button{display:inline-block;background:var(--accent);color:var(--accent-fg);box-shadow:0 8px 24px -10px var(--accent);text-decoration:none;font-weight:600;padding:.85rem 1.6rem;border-radius:999px}
+.button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .note{color:var(--muted);font-size:.85rem;margin-top:.8rem}
 .on-phone{display:none}
 @media (hover:none) and (pointer:coarse){.on-computer{display:none}.on-phone{display:block}}
-.demo{margin:3.5rem 0;padding:1.25rem;background:var(--soft);border:1px solid var(--line);border-radius:1.25rem;text-align:left;font-size:.95rem}
-.me{width:fit-content;margin-left:auto;background:var(--bg);border:1px solid var(--line);border-radius:1rem;padding:.5rem .9rem}
+.demo{margin:3.5rem 0;padding:1.25rem;background:var(--soft);border:1px solid var(--line);border-radius:1.25rem;box-shadow:0 12px 32px -20px rgba(15,27,45,.35);text-align:left;font-size:.95rem}
+.me{width:fit-content;margin-left:auto;background:var(--tint);border-radius:1rem;padding:.5rem .9rem}
 .reply{margin-top:1rem}
-.reply b{display:block;font-size:1.6rem;letter-spacing:-.02em}
+.reply b{display:block;font-size:1.6rem;letter-spacing:-.02em;color:var(--good)}
 .reply span{color:var(--muted)}
 ol{list-style:none;counter-reset:s;text-align:left;border-top:1px solid var(--line)}
 li{counter-increment:s;display:flex;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
-li::before{content:counter(s);color:var(--muted);font-variant-numeric:tabular-nums}
+li::before{content:counter(s);flex:none;width:1.65rem;height:1.65rem;border-radius:50%;background:var(--tint);color:var(--accent);font-size:.85rem;font-weight:700;text-align:center;line-height:1.65rem;font-variant-numeric:tabular-nums}
 footer{margin-top:3rem;color:var(--muted);font-size:.8rem}
 footer p{margin-top:.4rem}
 footer a,.note a{color:inherit}
