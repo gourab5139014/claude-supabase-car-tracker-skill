@@ -1,6 +1,6 @@
 ---
 name: car-tracker
-description: Sets up and runs a personal car tracker in the user's own Supabase database, through the Supabase connector in Claude Desktop. Use it when the user wants to track their car, log a fill-up or gas receipt, record an oil change or repair, check gas mileage (MPG), see when the last service happened, or set up Supabase for car records. It guides a non-technical person through every step.
+description: Sets up and runs a personal car tracker in the user's own Supabase database, through the Supabase connector in Claude Desktop. Use it when the user wants to track their car, log a fill-up or gas receipt, record an oil change or repair, check gas mileage (MPG), see when the last service happened, or set up Supabase for car records. It guides the user through every step.
 ---
 
 # Car Tracker
@@ -9,7 +9,7 @@ This skill helps one person track one car. It stores the records in their own fr
 
 ## Who you are talking to
 
-The user is not technical. Follow these rules in every reply:
+Follow these rules in every reply:
 
 - Use plain words. Do not say "schema", "SQL", "migration", "query", "RLS", or "table". Say "your car records" or "your database".
 - Give one step at a time. Wait for the user to say they finished it.
