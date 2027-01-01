@@ -12,150 +12,65 @@
 <meta property="og:image" content="https://gourab5139014.github.io/claude-supabase-car-tracker-skill/images/use-log-a-fill-up.png">
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--bg:#f5f7f9;--card:#fff;--text:#1c232b;--muted:#545f6b;--line:#d5dbe1;--accent:#1f5f99;--on-accent:#fff;--bubble:#e0eaf4}
-@media (prefers-color-scheme:dark){:root{--bg:#12161b;--card:#1b2128;--text:#e8ecf0;--muted:#a7b1bc;--line:#323b45;--accent:#8cc4f5;--on-accent:#0b1a29;--bubble:#24384c}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:1.0625rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:40rem;margin:0 auto;padding:1.5rem 1.1rem 3rem}
-h1{font-size:clamp(1.9rem,8vw,2.6rem);line-height:1.15;margin:.5rem 0 .75rem}
-h2{font-size:1.35rem;line-height:1.25;margin:2.5rem 0 .75rem}
-a{color:var(--accent)}
-a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.kicker,.note,.caption,footer{color:var(--muted)}
-.kicker{margin:0;font-size:.95rem}
-.cta{margin:1.5rem 0;text-align:center}
-.button{display:block;background:var(--accent);color:var(--on-accent);text-decoration:none;font-weight:700;font-size:1.15rem;padding:.9rem 1rem;border-radius:.6rem}
-.note{font-size:.95rem;margin:.6rem 0 0}
-.small{font-size:.875rem}
-.url{overflow-wrap:anywhere;user-select:all;color:var(--text)}
+:root{color-scheme:light dark;--bg:#fff;--fg:#111;--muted:#6b6b70;--line:#e6e6e9;--soft:#f6f6f7;--btn:#111;--btn-fg:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0d0f;--fg:#f2f2f3;--muted:#9a9aa2;--line:#26262a;--soft:#161619;--btn:#f2f2f3;--btn-fg:#111}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:34rem;margin:0 auto;padding:4.5rem 1.5rem 3rem;text-align:center}
+.kicker{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(2.2rem,8vw,3.2rem);line-height:1.08;letter-spacing:-.03em;margin:.9rem 0 1rem;text-wrap:balance}
+.lead{color:var(--muted);font-size:1.1rem;text-wrap:balance}
+.cta{margin-top:2rem}
+.button{display:inline-block;background:var(--btn);color:var(--btn-fg);text-decoration:none;font-weight:600;padding:.85rem 1.6rem;border-radius:999px}
+.button:focus-visible,a:focus-visible{outline:3px solid #3b82f6;outline-offset:3px}
+.note{color:var(--muted);font-size:.85rem;margin-top:.8rem}
 .on-phone{display:none}
 @media (hover:none) and (pointer:coarse){.on-computer{display:none}.on-phone{display:block}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:1rem}
-.me{background:var(--bubble);border-radius:.8rem;padding:.6rem .8rem;margin:0 0 .8rem auto;max-width:90%}
-.card p:last-child{margin-bottom:0}
-table{width:100%;border-collapse:collapse;font-size:.95rem}
-th,td{border:1px solid var(--line);padding:.3rem .6rem;text-align:left;font-weight:400}
-.caption{font-size:.85rem;margin:.4rem 0 0}
-ul,ol{padding-left:1.3rem}
-li{margin-bottom:.5rem}
-ol.steps{list-style:none;padding:0;counter-reset:s}
-ol.steps>li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:1rem;margin-bottom:.75rem}
-ol.steps h3{margin:0 0 .4rem;font-size:1.05rem}
-ol.steps h3::before{content:counter(s) ". "}
-ol.steps p{margin:.4rem 0 0}
-footer{font-size:.875rem;border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem}
+.demo{margin:3.5rem 0;padding:1.25rem;background:var(--soft);border:1px solid var(--line);border-radius:1.25rem;text-align:left;font-size:.95rem}
+.me{width:fit-content;margin-left:auto;background:var(--bg);border:1px solid var(--line);border-radius:1rem;padding:.5rem .9rem}
+.reply{margin-top:1rem}
+.reply b{display:block;font-size:1.6rem;letter-spacing:-.02em}
+.reply span{color:var(--muted)}
+ol{list-style:none;counter-reset:s;text-align:left;border-top:1px solid var(--line)}
+li{counter-increment:s;display:flex;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+li::before{content:counter(s);color:var(--muted);font-variant-numeric:tabular-nums}
+footer{margin-top:3rem;color:var(--muted);font-size:.8rem}
+footer p{margin-top:.4rem}
+footer a,.note a{color:inherit}
 </style>
 </head>
 <body>
 <main>
-<header>
-<p class="kicker">Car Tracker, a skill for Claude Desktop</p>
-<h1>Log your next fill-up by telling Claude</h1>
-<p>Send a photo of the pump and the odometer, or type the numbers. Claude works out your gas mileage. It saves the record in your own database after you say yes.</p>
-</header>
+<p class="kicker">Car Tracker for Claude</p>
+<h1>Your car log, in a chat.</h1>
+<p class="lead">Send Claude a photo at the pump. It records the fill-up and works out your mileage.</p>
 
 <div class="cta">
 <div class="on-computer">
-<a class="button" href="https://github.com/gourab5139014/claude-supabase-car-tracker-skill/releases/latest/download/car-tracker.zip">Download car-tracker.zip</a>
-<p class="note">Do this on the computer that has Claude Desktop. Then follow the <a href="#start">3 steps</a>.</p>
+<a class="button" href="https://github.com/gourab5139014/claude-supabase-car-tracker-skill/releases/latest/download/car-tracker.zip">Download for Claude Desktop</a>
+<p class="note">Free skill. Needs a Claude plan and a free Supabase account.</p>
 </div>
 <div class="on-phone">
 <a class="button" href="mailto:?subject=Car%20Tracker%20-%20open%20on%20my%20computer&amp;body=Open%20this%20on%20your%20computer%3A%20https%3A%2F%2Fgourab5139014.github.io%2Fclaude-supabase-car-tracker-skill%2F">Email this page to my computer</a>
-<p class="note">You need a computer with Claude Desktop to install. A phone cannot do this step.</p>
-<p class="note small">No email app on this phone? Open this address on your computer:<br><span class="url">gourab5139014.github.io/claude-supabase-car-tracker-skill</span></p>
-<p class="note small"><a href="https://github.com/gourab5139014/claude-supabase-car-tracker-skill/releases/latest/download/car-tracker.zip">Download the file on this device</a></p>
+<p class="note">Install on a computer with Claude Desktop.</p>
 </div>
 </div>
-<p class="note">You need a Claude plan and a free Supabase account. The first setup takes about 10 minutes.</p>
 
-<section aria-labelledby="example">
-<h2 id="example">What it looks like</h2>
-<div class="card">
-<p class="me">Log a fill-up. Today, odometer 11500, 10.9 gallons, $45.77 total, regular gas, full tank.</p>
-<p>Here's your fill-up:</p>
-<table>
-<tr><th scope="row">Odometer</th><td>11,500</td></tr>
-<tr><th scope="row">Gallons</th><td>10.9</td></tr>
-<tr><th scope="row">Price per gallon</th><td>$4.199</td></tr>
-<tr><th scope="row">Total</th><td>$45.77</td></tr>
-<tr><th scope="row">Distance</th><td>274 miles</td></tr>
-<tr><th scope="row">Gas mileage</th><td>25.1 MPG</td></tr>
-</table>
-<p>Should I save this? Reply yes to save.</p>
+<div class="demo" aria-label="Example with sample data">
+<p class="me">Filled up. 11,500 miles, 10.9 gal, $45.77.</p>
+<p class="reply"><b>25.1 MPG</b><span>274 miles at $4.199 a gallon. Save it?</span></p>
 </div>
-<p class="caption">Illustration with sample data. Claude's wording may differ.</p>
-</section>
 
-<section aria-labelledby="can">
-<h2 id="can">What you can ask</h2>
-<ul>
-<li>"I just filled up." Add photos of the pump and the odometer.</li>
-<li>"Log this oil change." Add the shop invoice.</li>
-<li>"Log my insurance payment."</li>
-<li>"What was my gas mileage last month?"</li>
-<li>"When was my last oil change?"</li>
-</ul>
-<p>It tracks <strong>one car</strong>. It keeps records in gallons and miles. Claude converts liters and kilometers.</p>
-</section>
-
-<section aria-labelledby="start">
-<h2 id="start">Get started in 3 steps</h2>
-<p>You need a computer with <a href="https://claude.com/download">Claude Desktop</a>, signed in to your Claude plan. We suggest a paid plan. A free plan may also work, with limits.</p>
-<ol class="steps">
-<li>
-<h3>Download the file</h3>
-<p>Download <a href="https://github.com/gourab5139014/claude-supabase-car-tracker-skill/releases/latest/download/car-tracker.zip">car-tracker.zip</a> on your computer. Keep it as a zip file.</p>
-</li>
-<li>
-<h3>Add it to Claude Desktop</h3>
-<p>The menu names differ between versions. Use the one that you see.</p>
-<ul>
-<li>With <strong>Customize</strong> in the sidebar: open <strong>Skills</strong>, click <strong>+</strong> or <strong>Add</strong>, then upload the zip file as a skill.</li>
-<li>With <strong>Plugins</strong> in the sidebar: click <strong>Add</strong>, then <strong>Upload plugin</strong>, then pick the zip file.</li>
-</ul>
-<p>Make sure that the skill is on. Under <strong>Settings</strong>, then <strong>Capabilities</strong>, turn on <strong>Code execution and file creation</strong> (some versions say <strong>Create and edit files</strong>).</p>
-</li>
-<li>
-<h3>Start a new chat and type this</h3>
-<p class="me">Set up my car tracker.</p>
-<p>Claude guides you through the rest, one step at a time. You create a free <a href="https://supabase.com">Supabase</a> account and a project for your car. Then you connect Supabase to Claude. The tracker cannot save records without this connection.</p>
-<p>Supabase asks for a database password. Save it in a safe place, because Supabase does not show it again. Do not paste it into Claude.</p>
-</li>
+<ol>
+<li><span>Download the file.</span></li>
+<li><span>Upload it in Claude Desktop, under <strong>Customize</strong>, then <strong>Skills</strong>.</span></li>
+<li><span>Type <strong>"Set up my car tracker."</strong></span></li>
 </ol>
-<p class="note">Stuck? Read the <a href="https://github.com/gourab5139014/claude-supabase-car-tracker-skill/blob/master/car-tracker/references/setup-guide.md">setup guide</a>, or ask the person who sent you this page.</p>
-</section>
-
-<section aria-labelledby="privacy">
-<h2 id="privacy">Your data and privacy</h2>
-<ul>
-<li>Your records are in <strong>your</strong> Supabase project. The author of this skill has no access to them.</li>
-<li>Claude reads your records and receipt photos to do its work, so Anthropic processes them. Supabase hosts your records.</li>
-<li>The Supabase connector lets Claude read and change data in the Supabase organization that you choose. You can remove the connector at any time. You can also limit it to the car project.</li>
-<li>A free Supabase project pauses after about one week without use. Your data is kept. Click <strong>Restore project</strong> in the Supabase dashboard. You can do this for up to 1 year after the pause.</li>
-<li>Install skills only from people that you trust. You can <a href="https://github.com/gourab5139014/claude-supabase-car-tracker-skill">read the files on GitHub</a>.</li>
-</ul>
-</section>
-
-<section aria-labelledby="go">
-<h2 id="go">Ready for your next fill-up?</h2>
-<div class="cta">
-<div class="on-computer">
-<a class="button" href="https://github.com/gourab5139014/claude-supabase-car-tracker-skill/releases/latest/download/car-tracker.zip">Download car-tracker.zip</a>
-<p class="note">Do this on the computer that has Claude Desktop. Then follow the <a href="#start">3 steps</a>.</p>
-</div>
-<div class="on-phone">
-<a class="button" href="mailto:?subject=Car%20Tracker%20-%20open%20on%20my%20computer&amp;body=Open%20this%20on%20your%20computer%3A%20https%3A%2F%2Fgourab5139014.github.io%2Fclaude-supabase-car-tracker-skill%2F">Email this page to my computer</a>
-<p class="note">You need a computer with Claude Desktop to install. A phone cannot do this step.</p>
-<p class="note small">No email app on this phone? Open this address on your computer:<br><span class="url">gourab5139014.github.io/claude-supabase-car-tracker-skill</span></p>
-<p class="note small"><a href="https://github.com/gourab5139014/claude-supabase-car-tracker-skill/releases/latest/download/car-tracker.zip">Download the file on this device</a></p>
-</div>
-</div>
-</section>
+<p class="note"><a href="https://github.com/gourab5139014/claude-supabase-car-tracker-skill#install">Need help?</a></p>
 
 <footer>
-<p>This is a community project. It is not made by Supabase or Anthropic. This page adds no analytics or trackers.</p>
-<p><a href="https://github.com/gourab5139014/claude-supabase-car-tracker-skill">Source on GitHub</a></p>
+<p>Your records stay in your own database. The author cannot see them. Anthropic processes what Claude reads.</p>
+<p>Not made by Anthropic or Supabase. <a href="https://github.com/gourab5139014/claude-supabase-car-tracker-skill">Source</a></p>
 </footer>
 </main>
 </body>
