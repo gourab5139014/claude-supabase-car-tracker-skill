@@ -35,7 +35,7 @@ create table if not exists legacy.refuelings (
   distance_mi    numeric,
   notes          text,
   user_id        uuid,
-  vehicle_id     uuid references legacy.vehicles(id)
+  vehicle_id     uuid not null references legacy.vehicles(id)
 );
 
 -- One row for each repair or maintenance visit.
@@ -50,7 +50,7 @@ create table if not exists legacy.services (
   location     text,
   notes        text,
   user_id      uuid,
-  vehicle_id   uuid references legacy.vehicles(id)
+  vehicle_id   uuid not null references legacy.vehicles(id)
 );
 
 -- One row for each other cost (insurance, registration, parking, tolls, and so on).
@@ -64,7 +64,7 @@ create table if not exists legacy.expenses (
   category     text,
   notes        text,
   user_id      uuid,
-  vehicle_id   uuid references legacy.vehicles(id)
+  vehicle_id   uuid not null references legacy.vehicles(id)
 );
 
 -- Speed up the common questions.

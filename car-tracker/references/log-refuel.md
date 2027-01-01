@@ -55,6 +55,8 @@ Check the pump numbers. The total should equal gallons × the posted price. If t
    limit 1;
    ```
 
+   If no row comes back, there is no car. Do **Step 5** of SKILL.md first. Do not save a fill-up without a car.
+
    If `next_odometer` is empty, this is the latest fill-up. If it has a value, this is an older one.
 
 2. **Check for a duplicate.** Run this with the same odometer:

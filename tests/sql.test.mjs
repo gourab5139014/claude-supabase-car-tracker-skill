@@ -112,8 +112,8 @@ ok("apostrophe in notes stored", n.rows[0].notes === "Partial fill, it's a test"
 const load = async (rows) => {
   await db.exec('delete from legacy.services; delete from legacy.expenses; delete from legacy.refuelings');
   for (const [daysAgo, odo, gal, dist, full] of rows) await db.query(
-    `insert into legacy.refuelings (date, odometer, volume_gal, total_cost, distance_mi, full_tank)
-     values (current_date - ${daysAgo}, ${odo}, ${gal}, ${gal * 4}, ${dist}, ${full})`);
+    `insert into legacy.refuelings (date, odometer, volume_gal, total_cost, distance_mi, full_tank, vehicle_id)
+     values (current_date - ${daysAgo}, ${odo}, ${gal}, ${gal * 4}, ${dist}, ${full}, '${vid}')`);
 };
 const mpgList = async () => (await db.query(q[2])).rows.map(r => Number(r.mpg));
 const avg = async () => Number((await db.query(q[3])).rows[0].avg_mpg);
@@ -150,6 +150,35 @@ ok('older fill-up corrects the next row', Number(older.later_rows_changed) === 1
 ok('MPG stays 30 after the older fill-up', JSON.stringify(await mpgList()) === '[30,30]', JSON.stringify(await mpgList()));
 const oldest = await save(40, 700, 10);
 ok('oldest fill-up has no miles and fixes the next row', oldest.distance_mi === null && JSON.stringify(await miles()) === '[null,300,150,150]', JSON.stringify(await miles()));
+
+// 14. Every record needs a car that exists.
+const fails = async (sql, pattern) => { try { await db.exec(sql); return false; } catch (e) { return pattern.test(e.message); } };
+const tables = {
+  refuelings: ['date, odometer', "current_date, 5000"],
+  services: ['date, description', "current_date, 'x'"],
+  expenses: ['date, description', "current_date, 'x'"],
+};
+const insertInto = (table, car) => `insert into legacy.${table} (${tables[table][0]}, vehicle_id) values (${tables[table][1]}, ${car})`;
+for (const table of Object.keys(tables)) {
+  ok(`${table}: a record with no car fails`, await fails(insertInto(table, 'NULL'), /not-null/));
+  ok(`${table}: a record with an unknown car fails`, await fails(insertInto(table, 'gen_random_uuid()'), /foreign key/));
+}
+
+// 15. An older database gets the same rule.
+const requireCar = sqlBlocks('require-car.md');
+const skillCheck = fs.readFileSync(root + '../SKILL.md', 'utf8').match(/```sql\n([\s\S]*?)```/)[1];
+ok('new database needs no upgrade', (await db.query(skillCheck)).rows.length === 0);
+await load([]);
+for (const table of Object.keys(tables)) {
+  await db.exec(`alter table legacy.${table} alter column vehicle_id drop not null`);
+  await db.exec(insertInto(table, 'NULL'));
+}
+ok('older database is found', (await db.query(skillCheck)).rows.length === 3);
+const counts = (await db.query(requireCar[0])).rows[0];
+ok('records with no car are counted', [counts.cars, counts.fill_ups, counts.services, counts.expenses].map(Number).join() === '1,1,1,1', JSON.stringify(counts));
+await db.exec(requireCar[1]);
+await db.exec(requireCar[2]);
+ok('upgrade leaves no record without a car', (await db.query(skillCheck)).rows.length === 0 && Object.values((await db.query(requireCar[0])).rows[0]).map(Number).join() === '1,0,0,0');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

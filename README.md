@@ -84,6 +84,7 @@ It tracks **one car**.
 | `car-tracker/references/schema.sql` | The database layout |
 | `car-tracker/references/log-refuel.md` | How to log a fill-up |
 | `car-tracker/references/log-service.md` | How to log a service or other cost |
+| `car-tracker/references/require-car.md` | How to make an older database require a car on every record |
 | `car-tracker/references/questions.md` | Ready-made questions about your records |
 | `docs/images/` | Pictures for this README |
 | `build.sh` | Builds `car-tracker.zip` from the `car-tracker` folder |

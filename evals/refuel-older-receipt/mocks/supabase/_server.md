@@ -13,6 +13,7 @@ Columns (all exist, so never report one as missing):
 - refuelings: id, created_at, date, odometer, volume_gal, price_per_gal, total_cost, fuel_type, full_tank, distance_mi, notes, user_id, vehicle_id
 - services: id, created_at, date, odometer, description, cost, category, location, notes, user_id, vehicle_id
 - expenses: id, created_at, date, odometer, description, cost, category, notes, user_id, vehicle_id
+The column vehicle_id is NOT NULL in refuelings, services and expenses. In information_schema.columns its is_nullable is "NO".
 Every refueling row has vehicle_id "11111111-1111-1111-1111-111111111111". A column with no value below is null.
 
 vehicles: id "11111111-1111-1111-1111-111111111111", name "My Car", active true
