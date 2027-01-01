@@ -69,11 +69,12 @@ It tracks **one car**.
 
 ## Your data and privacy
 
-- Your records live in **your** Supabase project. Nobody else has access, including the author of this skill.
-- The skill turns on Supabase's row-level security and keeps the tables out of the public web API.
-- The Supabase connector lets Claude read and change data in your Supabase account. You can remove it at any time in Claude Desktop under **Settings**, then **Connectors**. You can also revoke it in the Supabase dashboard.
+- Your records live in **your** Supabase project. The author of this skill has no access to them.
+- Claude reads your records and receipt photos to do its work, so Anthropic processes them. Supabase hosts them.
+- A new setup turns on row-level security and does not add the tables to the public web API. If you already had these tables, the skill does not change or check their access settings.
+- The Supabase connector lets Claude read and change data in the Supabase organization that you choose. You can remove it at any time in Claude Desktop under **Settings**, then **Connectors**. You can also revoke it in the Supabase dashboard.
 - For extra safety, you can limit the connector to the car project only. The skill explains how.
-- Free Supabase projects pause after about one week without use. Your data is kept. Click **Restore project** in the Supabase dashboard to wake it up.
+- Free Supabase projects pause after about one week without use. Your data is kept. To wake a project up, click **Restore project** in the Supabase dashboard. You can do this for up to 1 year after the pause.
 
 ## What is in this repository
 
