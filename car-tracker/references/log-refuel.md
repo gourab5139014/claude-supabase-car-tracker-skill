@@ -51,7 +51,7 @@ Check the pump numbers. The total should equal gallons × the posted price. If t
      select date, odometer, distance_mi from legacy.refuelings
      where odometer > ODOMETER order by odometer limit 1
    ) n on true
-   where v.active
+   order by v.active desc nulls last, v.created_at
    limit 1;
    ```
 

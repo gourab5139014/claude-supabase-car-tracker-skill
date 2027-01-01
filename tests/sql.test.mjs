@@ -176,9 +176,29 @@ for (const table of Object.keys(tables)) {
 ok('older database is found', (await db.query(skillCheck)).rows.length === 3);
 const counts = (await db.query(requireCar[0])).rows[0];
 ok('records with no car are counted', [counts.cars, counts.fill_ups, counts.services, counts.expenses].map(Number).join() === '1,1,1,1', JSON.stringify(counts));
-await db.exec(requireCar[1]);
+await db.exec(requireCar[1].replaceAll('CHOSEN_VEHICLE_ID', vid));
 await db.exec(requireCar[2]);
 ok('upgrade leaves no record without a car', (await db.query(skillCheck)).rows.length === 0 && Object.values((await db.query(requireCar[0])).rows[0]).map(Number).join() === '1,0,0,0');
+
+// 16. A car that is not marked active is still found.
+for (const value of ['false', 'null']) {
+  await db.exec(`update legacy.vehicles set active = ${value}`);
+  ok(`car with active=${value} is found for a fill-up`, (await db.query(at(0, 9000))).rows[0]?.vehicle_id === vid);
+  ok(`car with active=${value} is found for a service`, (await db.query(logService[0])).rows[0]?.id === vid);
+}
+
+// 17. With two cars, the active one is used, and old records get the chosen car.
+const other = (await db.query(`insert into legacy.vehicles (name, active) values ('Old Car', false) returning id`)).rows[0].id;
+await db.exec(`update legacy.vehicles set active = (id = '${other}')`);
+ok('active car wins over an older car for a service', (await db.query(logService[0])).rows[0].id === other);
+ok('active car wins over an older car for a fill-up', (await db.query(at(0, 9000))).rows[0].vehicle_id === other);
+await db.exec(`update legacy.vehicles set active = (id = '${vid}')`);
+await db.exec('alter table legacy.services alter column vehicle_id drop not null');
+await db.exec(insertInto('services', 'NULL'));
+await db.exec(requireCar[1].replaceAll('CHOSEN_VEHICLE_ID', other));
+const moved = (await db.query(`select count(*) from legacy.services where vehicle_id = '${other}'`)).rows[0].count;
+ok('only the record with no car gets the chosen car', Number(moved) === 1, String(moved));
+await db.exec(requireCar[2]);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -58,11 +58,11 @@ The user creates the project in the browser. Do not create it for them.
 4. If Supabase shows a price or a project limit, tell the user to stop and tell you what it says.
 5. When the user says the project is ready, call `list_projects` again. If the new project is not in the list, the connector may be signed in to a different organization. Tell the user to remove the connector and add it again, and to choose the organization that holds the new project (**Part 3** of the guide).
 
-## Step 4. Create the car records (first time only)
+## Step 4. Check the car records
 
-First check if the records already exist. Run `list_tables` for the schema `legacy`.
+Do this step once in every new chat, before you read or save a record. First check if the records already exist. Run `list_tables` for the schema `legacy`.
 
-- If the four tables `vehicles`, `refuelings`, `services`, and `expenses` exist, run the check below. If no row comes back, skip to Step 5. If a row comes back, read `references/require-car.md` and follow it.
+- If the four tables `vehicles`, `refuelings`, `services`, and `expenses` exist, run the check below. If no row comes back, go to Step 5. If a row comes back, read `references/require-car.md` and follow it.
 
   ```sql
   select table_name from information_schema.columns
@@ -70,13 +70,10 @@ First check if the records already exist. Run `list_tables` for the schema `lega
     and table_name in ('refuelings', 'services', 'expenses');
   ```
 
-- If they do not exist, read `references/schema.sql` and run it with `apply_migration`. Use the migration name `create_car_tracker`.
-
-Tell the user in plain words what you did: "I set up places to store your fill-ups, repairs, and other costs. Only you can see them."
-
-Do not tell the user about the schema name `legacy`. It is an internal detail.
-
-Then check that it worked. Run `list_tables` again. If a table is missing, tell the user and stop. Do not guess.
+- If they do not exist, create them:
+  1. Read `references/schema.sql` and run it with `apply_migration`. Use the migration name `create_car_tracker`.
+  2. Tell the user in plain words what you did: "I set up places to store your fill-ups, repairs, and other costs. Only you can see them." Do not tell the user about the schema name `legacy`. It is an internal detail.
+  3. Check that it worked. Run `list_tables` again. If a table is missing, tell the user and stop. Do not guess.
 
 ## Step 5. Add the car (first time only)
 
