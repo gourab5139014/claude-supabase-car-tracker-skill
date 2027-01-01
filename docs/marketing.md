@@ -16,10 +16,10 @@ Replace `PAGE_URL` with the address of the page. With the default GitHub Pages s
 
 | Visitor | Primary button |
 |---|---|
-| Computer | Download car-tracker.zip |
+| Computer | Download for Claude Desktop |
 | Phone or tablet (touch screen) | Email this page to my computer |
 
-The page shows the same primary button at the top and at the bottom. A CSS media query (`hover: none` and `pointer: coarse`) selects the button. The page does not use JavaScript. The `mailto:` link has no recipient, and the page collects no address.
+The page shows the primary button once. A CSS media query (`hover: none` and `pointer: coarse`) selects the button. The page does not use JavaScript. The `mailto:` link has no recipient, and the page collects no address.
 
 ## Research
 
@@ -49,7 +49,6 @@ We did not find a landing page for a single Claude skill to compare with.
 
 ### Our choices (opinion, not evidence)
 
-- The button names the file. Friends and family then know what to look for in the upload step.
 - The page asks for one action. The GitHub and setup guide links are plain text links.
 - Phone visitors get a way to move to a computer, because a phone cannot do the install.
 - Step 3 gives one sentence to type. Claude then guides the visitor through the rest.
