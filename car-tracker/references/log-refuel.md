@@ -51,9 +51,11 @@ Check the pump numbers. The total should equal gallons × the posted price. If t
      select date, odometer, distance_mi from legacy.refuelings
      where odometer > ODOMETER order by odometer limit 1
    ) n on true
-   where v.active
+   order by v.active desc nulls last, v.created_at
    limit 1;
    ```
+
+   If no row comes back, there is no car. Do **Step 5** of SKILL.md first. Do not save a fill-up without a car.
 
    If `next_odometer` is empty, this is the latest fill-up. If it has a value, this is an older one.
 

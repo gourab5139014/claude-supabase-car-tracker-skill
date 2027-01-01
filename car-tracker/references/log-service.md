@@ -50,8 +50,10 @@ Parts + labor + tax should equal the total. If they do not, tell the user which 
 1. **Get the car.**
 
    ```sql
-   select id, name from legacy.vehicles where active limit 1;
+   select id, name from legacy.vehicles order by active desc nulls last, created_at limit 1;
    ```
+
+   If no row comes back, there is no car. Do **Step 5** of SKILL.md first. Do not save a record without a car.
 
 2. **Check for a duplicate.** For a service, run this with the real date and odometer:
 
